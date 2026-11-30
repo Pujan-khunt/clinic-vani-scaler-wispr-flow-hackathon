@@ -1,0 +1,14 @@
+services:
+  clinicvani:
+    build: .
+    container_name: clinicvani-app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-google/gemini-2.5-flash}
+      - CLINIC_NAME=${CLINIC_NAME:-Apex Clinic & Diagnostic Lab}
+      - PORT=3000
+    restart: unless-stopped

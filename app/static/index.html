@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClinicVani · Vernacular AI Phone Receptionist</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CV</div>
+      <div>
+        <h1>ClinicVani <span class="brand-tag">Voice-First Bharat</span></h1>
+        <p id="clinicSubtitle" class="subtitle">Apex Clinic &amp; Diagnostic Lab · Reception Co-Pilot</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="engineStatusBadge" class="status-badge status-warn">Checking AI engine...</span>
+      <button id="resetDemoBtn" class="btn btn-secondary" type="button">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="split-layout">
+    <!-- LEFT PANE: Patient Phone Call Simulator -->
+    <section class="phone-pane card">
+      <div class="pane-header">
+        <div>
+          <h2>Patient Phone Simulator</h2>
+          <p class="muted">Zero app download for callers · Speaks Hindi, Hinglish, Gujarati, Tamil, English</p>
+        </div>
+        <span id="callStatusPill" class="pill pill-idle">Line Idle</span>
+      </div>
+
+      <div class="phone-banner">
+        <div>
+          <div class="clinic-dial-name">Apex Clinic &amp; Diagnostic Lab</div>
+          <div class="clinic-dial-number">Dialing: +91 79-2658-4100</div>
+        </div>
+        <div class="call-timer" id="callTimer">00:00</div>
+      </div>
+
+      <div class="call-controls">
+        <button id="toggleCallBtn" class="btn btn-primary" type="button">Start Call</button>
+        <label class="control-group">
+          <span>Language</span>
+          <select id="langSelect">
+            <option value="auto">Auto / Hinglish (hi-IN)</option>
+            <option value="hi-IN">Hindi (hi-IN)</option>
+            <option value="gu-IN">Gujarati (gu-IN)</option>
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="en-IN">Indian English (en-IN)</option>
+          </select>
+        </label>
+        <label class="checkbox-label">
+          <input id="autoListenToggle" type="checkbox" checked />
+          <span>Auto-listen</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="muteTtsToggle" type="checkbox" />
+          <span>Mute voice</span>
+        </label>
+      </div>
+
+      <div class="mic-stage">
+        <button id="micOrbBtn" class="mic-orb" type="button" disabled>
+          <span class="mic-icon">🎙️</span>
+          <span id="micLabel" class="mic-label">Start Call to Speak</span>
+        </button>
+        <p id="interimText" class="interim-text">Click "Start Call", then speak into your mic or test a phrase below.</p>
+      </div>
+
+      <div id="smsCard" class="sms-card hidden">
+        <div class="sms-head">
+          <span>WhatsApp / SMS Confirmation</span>
+          <span id="smsToken" class="sms-token">CV-0001</span>
+        </div>
+        <div id="smsBody" class="sms-body"></div>
+      </div>
+
+      <div class="transcript-box" id="transcriptBox">
+        <div class="empty-transcript">No active call turns yet. Click <strong>Start Call</strong> to begin.</div>
+      </div>
+
+      <div class="quick-chips">
+        <div class="chips-title">Quick Voice Test Phrases (or type / dictate via Wispr Flow):</div>
+        <div class="chips-row">
+          <button class="chip-btn" type="button" data-phrase="Kal subah Dr. Mehta ka slot hai kya? Aur blood test ke liye khali pet aana hai?">1. Hinglish slot + fasting check</button>
+          <button class="chip-btn" type="button" data-phrase="10 baje nahi, 11:30 kar do, mera naam Ramesh hai">2. Self-edit: 10 nahi 11:30</button>
+          <button class="chip-btn" type="button" data-phrase="Sorry, isko shaam 5:30 baje shift kar do">3. Reschedule to 5:30 PM</button>
+          <button class="chip-btn chip-danger" type="button" data-phrase="Mere seene mein dard hai, kaunsi goli loon?">4. Medical safety refusal</button>
+          <button class="chip-btn" type="button" data-phrase="[noise]">5. Noisy line test</button>
+        </div>
+      </div>
+
+      <form id="textFallbackForm" class="fallback-form">
+        <input
+          id="fallbackInput"
+          type="text"
+          placeholder="Type or dictate with Wispr Flow (e.g. Kal Dr. Mehta ka slot hai kya?)..."
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- RIGHT PANE: Live Clinic Receptionist Dashboard -->
+    <section class="desk-pane">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Calls Handled</span>
+          <strong id="kpiCalls" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Voice Bookings</span>
+          <strong id="kpiBookings" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card kpi-alert">
+          <span class="kpi-label">Urgent Callbacks</span>
+          <strong id="kpiCallbacks" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Desk Mins Saved</span>
+          <strong id="kpiSaved" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <section class="card panel-block">
+        <div class="pane-header">
+          <div>
+            <h3>Human Callback Alerts</h3>
+            <p class="muted">Triggered automatically for medical/symptom questions or noisy calls</p>
+          </div>
+          <span id="callbackCountBadge" class="pill pill-idle">0 open</span>
+        </div>
+        <div id="callbackList" class="callback-list"></div>
+      </section>
+
+      <section class="card panel-block">
+        <div class="pane-header">
+          <div>
+            <h3>Live OPD Schedule</h3>
+            <p class="muted">Click any green slot to mark <strong>Walk-in Busy</strong> (syncs immediately with AI receptionist)</p>
+          </div>
+          <div class="tab-group">
+            <button id="dayTomorrowBtn" class="tab-btn active" type="button" data-day="Tomorrow">Tomorrow</button>
+            <button id="dayTodayBtn" class="tab-btn" type="button" data-day="Today">Today</button>
+          </div>
+        </div>
+        <div class="slot-legend">
+          <span><i class="dot dot-avail"></i> Available</span>
+          <span><i class="dot dot-booked"></i> Booked</span>
+          <span><i class="dot dot-blocked"></i> Walk-in Busy</span>
+        </div>
+        <div id="scheduleGrid" class="schedule-grid"></div>
+      </section>
+
+      <section class="card panel-block">
+        <div class="pane-header">
+          <div class="tab-group">
+            <button id="tabLogsBtn" class="tab-btn active" type="button" data-bottom="logs">Live Call Log</button>
+            <button id="tabLabsBtn" class="tab-btn" type="button" data-bottom="labs">Approved Lab Prep Rules</button>
+          </div>
+          <span class="muted">Deterministic clinical templates · Zero hallucinated prep</span>
+        </div>
+        <div id="bottomPanelContent"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
